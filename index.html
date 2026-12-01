@@ -1,1907 +1,372 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <title>Viabilidad comercial en México</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoViable · Viabilidad comercial en México</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<!-- Tus datos (se mantienen igual; si falta alguno, se omite sin romper la app) -->
+<script src="js/hive_ags.js"></script><script src="js/hive_hgo.js"></script><script src="js/hive_qro.js"></script>
+<script src="js/hive_cdmx.js"></script><script src="js/hive_edomex.js"></script><script src="js/hive_gto.js"></script>
+<script src="js/hive_nay.js"></script><script src="js/hive_mor.js"></script><script src="js/hive_pue.js"></script>
+<script src="js/hive_tlax.js"></script><script src="js/hive_slp.js"></script>
+<script src="js/nse_ags.js"></script><script src="js/nse_cdmx.js"></script>
 
-  <!-- Leaflet Sidebar -->
-  <!--<link rel="stylesheet" href="https://unpkg.com/leaflet-sidebar-v2/css/leaflet-sidebar.min.css" />-->
-  <!--<script src="https://unpkg.com/leaflet-sidebar-v2/js/leaflet-sidebar.min.js"></script>-->
-
-  <!-- Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-
-  <!-- Hive (tu geojson) -->
-  <script type="text/javascript" src="js/hive_ags.js"></script>
-  <script type="text/javascript" src="js/hive_hgo.js"></script>
-  <script type="text/javascript" src="js/hive_qro.js"></script>	
-  <script type="text/javascript" src="js/hive_cdmx.js"></script>
-  <script type="text/javascript" src="js/hive_edomex.js"></script>
-  <script type="text/javascript" src="js/hive_gto.js"></script>
-  <script type="text/javascript" src="js/hive_nay.js"></script>
-  <script type="text/javascript" src="js/hive_mor.js"></script>
-  <script type="text/javascript" src="js/hive_pue.js"></script>
-  <script type="text/javascript" src="js/hive_tlax.js"></script>
-  <script type="text/javascript" src="js/hive_slp.js"></script>	
-  	
-
-   <!-- NSE -->
-  <script type="text/javascript" src="js/nse_ags.js"></script>	
-  <script type="text/javascript" src="js/nse_cdmx.js"></script>
-
-
-  <!-- Buscadores / plugins locales -->
-  <link rel="stylesheet" href="css/leaflet-search.css">
-  <link rel="stylesheet" href="css/L.Control.Locate.min.css">
-
-  <!-- GOOGLGE FONTS -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Roboto&display=swap" rel="stylesheet">
-	
-	<!-- Font Awesome para que funcionen los iconos de locate y search -->
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-	<!-- Photon CSS -->
-	<link rel="stylesheet" href="https://unpkg.com/leaflet.photon/leaflet.photon.css" />
-	<script src="https://unpkg.com/leaflet.photon/leaflet.photon.js"></script>
-
-	<!-- html2canvas -->
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-	
-	<!-- jsPDF -->
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-	<!-- Chart -->
-	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-	<!-- SPLIT -->
-	<script src="https://unpkg.com/split.js/dist/split.min.js"></script>
-
-
-  <style>
-
-  /* ====================== FUENTES ======================*/
-	/*		@font-face {
-			  font-family: 'MetalOnMetal';
-			  src: url('../fonts/MetalOnMetal-OBo.ttf') format('truetype');
-			  font-weight: normal;
-			  font-style: normal;
-			}*/
-			
-			/* ====================== ESTRUCTURA BASE ====================== */
-			html, body {
-			  margin: 0;
-			  padding: 0;
-			  width: 100%;
-			  overflow: hidden;
-			  display: flex;
-			  flex-direction: column;
-			  background: #1f1f1f;
-			  font-family: 'Poppins', sans-serif;
-			  font-size: 14px;
-			  color: #f1f1f1;
-			}
-			
-			/* contenedor principal dividido en secciones */
-			#main-split {
-			  display: flex;
-			  flex-direction: column;
-			  height: 100vh;
-			  width: 100%;
-			}
-			
-			/* fila superior con los paneles horizontales */
-			#top-row {
-			  display: flex;
-			  overflow: hidden;
-			   flex: 1 1 auto;
- 				 min-width: 0;  
- 				 min-height: 0;
-			}
-			
-			/* contenedor de urbano + scatter */
-			#otro {
-			  display: flex;
-			  flex-direction: column;
-			}
-			
-			/* ====================== MAPA ====================== */
-			#map {
-			  flex: 1 1 auto;
-			  min-height: 0;
-			  height: 100%;
-			  width: 100%;
-			  background: #333;
-			  overflow: hidden !important;
-			}
-
-			
-			/* ====================== PANEL BASE ====================== */
-			.panel {
-			  padding: 8px;
-			  box-sizing: border-box;
-			  background: #2c2c2c;
-			  color: #fff;
-			  overflow: auto;
-			}
-			
-			/* ====================== GUTTERS (Split.js) ====================== */
-			.gutter {
-			  background-color: #00793a;
-			  transition: background-color 0.2s ease;
-			}
-			.gutter.gutter-horizontal {
-			  z-index: 1000;
-			  cursor: col-resize;
-			}
-			.gutter.gutter-vertical {
-			  cursor: row-resize;
-			}
-			.gutter:hover {
-			  background-color: #00b050;
-			}
-			
-			/* ====================== ENCABEZADOS ====================== */
-			#title {
-			  background: #00793a;
-			  color: #ffffff;
-			  font-family: 'Poppins', Roboto;
-			  text-align: center;
-			  padding: 2px;
-			  letter-spacing: 1px;
-			}
-			
-			.header {
-			  font-weight: bold;
-			  margin-bottom: 10px;
-			  font-size: 1.1em;
-			  text-align: center;
-			  background: #f0f0f0;
-			  padding: 5px;
-			  color: #000;
-			}
-			
-			/* ====================== PANEL ESPECÍFICOS ====================== */
-			
-			#listado {
-			  background: #2c2c2c;
-			  color: #ffffff;
-			  font-size: 12px;
-			  line-height: 1.5;
-			  overflow-y: auto;
-  			  overflow-x: hidden;
-			}
-			
-			#controls,
-			#map,
-			#chart,
-			#otro,
-			#sidebar,
-			#telaraña,
-	  		#urbano,
-	  		#scratter,
-	  		#scores-plaza,
-	  		#radarEvaluacion,
-	  		#speed {
-			  background: #2c2c2c;
-			  color: #ffffff;
-			  font-size: 13px;
-			  line-height: 1.5;
-			  min-height: 0;
-			  overflow: auto;
-			}
-
-			#radarEvaluacion {
-			  flex: 1;
-			  width: 100% !important;
-			  height: 100% !important;
-			}
-
-			 #urbano iframe {
-			  border-radius: 10px;
-			  background: #fff;
-			}
-
-			
-			/* ====================== TABLAS ====================== */
-			table {
-			  width: 100%;
-			  border-collapse: collapse;
-			}
-			th {
-			  background: #00793a;
-			  position: sticky;
-			  top: 0;
-			  padding: 6px;
-			}
-			td {
-			  padding: 4px 6px;
-			}
-			tr:hover {
-			  background: rgba(0, 174, 77, 0.3);
-			}
-			
-			/* ====================== LEAFLET ====================== */
-			.leaflet-control,
-			.leaflet-popup-content {
-			  font-family: 'Poppins', sans-serif;
-			  font-size: 13px;
-			  color: #ffffff;
-			}
-			
-			.leaflet-control-layers {
-			  background: rgba(44, 44, 44, 0.8);
-			  border-radius: 8px;
-			  padding: 6px;
-			  color: #ffffff;
-			}
-			.leaflet-control-layers label {
-			  color: #ffffff;
-			  font-weight: 500;
-			  cursor: pointer;
-			}
-			
-			.leaflet-popup-content-wrapper {
-			  background: rgba(44, 44, 44, 0.85);
-			  color: #fff;
-			  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
-			}
-			
-			.legend {
-			  line-height: 18px;
-			  color: #fff;
-			  background: rgba(44, 44, 44, 0.8);
-			  border-radius: 5px;
-			  padding: 6px;
-			  font-size: 12px;
-			}
-			.legend i {
-			  width: 10px;
-			  height: 10px;
-			  float: left;
-			  margin-right: 6px;
-			  opacity: 0.8;
-			}
-			
-			/* ====================== WELCOME BOX ====================== */
-			#welcomeBox {
-			  position: absolute;
-			  top: 25%;
-			  left: 50%;
-			  transform: translateX(-50%);
-			  background: #00793a;
-			  padding: 20px;
-			  border-radius: 12px;
-			  box-shadow: 0px 8px 10px rgba(0, 0, 0, 0.8);
-			  z-index: 1000;
-			  max-width: 800px;
-			  font-family: 'Poppins', sans-serif;
-			  font-size: 14px;
-			  color: #fff;
-			  line-height: 1.5;
-			}
-			#welcomeContent {
-			  position: relative;
-			}
-			#closeWelcome {
-			  position: absolute;
-			  top: 5px;
-			  right: 10px;
-			  cursor: pointer;
-			  font-size: 18px;
-			  color: #fff;
-			}
-			
-			/* ====================== RESULTADOS ====================== */
-			#resultadosBusqueda .resultado-personalizado {
-			  display: flex;
-			  align-items: center;
-			  margin: 4px 0;
-			  padding: 6px 8px;
-			  background: rgba(200, 230, 255, 0.2);
-			  border-radius: 6px;
-			}
-			#resultadosBusqueda .icono {
-			  font-size: 18px;
-			  margin-right: 6px;
-			}
-			#resultadosBusqueda .nombre {
-			  flex: 1;
-			  font-weight: bold;
-			  text-transform: capitalize;
-			}
-			#resultadosBusqueda .conteo {
-			  color: #ccc;
-			}
-			
-			/* ====================== ICONOS Y MARCADORES ====================== */
-			.leaflet-marker-icon {
-			  width: 50px;
-			  height: 50px;
-			}
-			.custom-pin {
-			  font-size: 22px;
-			  text-align: center;
-			  line-height: 22px;
-			}
-			
-			/* ====================== UBICACIÓN ====================== */
-			#ubica {
-			  position: absolute;
-			  top: 14%;
-			  left: 33%;
-			  transform: translateX(-50%);
-			  background: #2c2c2c;
-			  padding: 6px 10px;
-			  border-radius: 8px;
-			  box-shadow: 0px 8px 10px rgba(0, 0, 0, 0.8);
-			  z-index: 1000;
-			  font-size: 11px;
-			}
-			
-			/* ====================== GRAFICAS ====================== */
-			#chart {
-			  display: flex;
-			  flex-direction: column;
-			  align-items: stretch;
-			  pointer-events: none;
-			}
-			#myChart, #scatterChart {
-			  width: 100%;
-			  height: 100%;
-			}
-			
-			/* ====================== PEQUEÑOS DETALLES ====================== */
-			button {
-			  background: #00793a;
-			  border: none;
-			  color: #fff;
-			  padding: 6px 10px;
-			  border-radius: 6px;
-			  cursor: pointer;
-			  font-family: 'Poppins', sans-serif;
-			}
-			button:hover {
-			  background: #00b050;
-			}
-			
-			label {
-			  color: #fff;
-			  font-weight: 500;
-			}
-			
-			hr {
-			  border: 1px solid #00793a;
-			  margin: 8px 0;
-			}
-
-			#gaugeChart {
-			  width: 100%;
-			  height: 100%;
-			  display: block;
-			}
-			
-			#urbano {
-			  padding: 5px;
-			  display: flex;
-			  flex-direction: column;
-			}
-			
-			#urbano canvas {
-			  flex: 1;
-			  min-height: 200px;
-			}
-
-
- 
-  </style>
+<style>
+:root{--bg:#070b10;--gl:rgba(12,18,26,.78);--line:rgba(255,255,255,.09);--tx:#e8f0f6;--mut:#8196a6;--ac:#2dff9a;--ac2:#38bdf8;--bad:#ff5d6c;--sh:0 12px 40px rgba(0,0,0,.55)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px 'Space Grotesk',system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0;background:#0b1118}
+.gl{background:var(--gl);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+button,input,select{font:inherit;color:inherit}
+/* top bar */
+#top{position:fixed;top:12px;left:12px;right:12px;height:48px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;z-index:900}
+.logo{font-weight:700;font-size:16px;letter-spacing:.3px;white-space:nowrap}.logo b{color:var(--ac)}
+.logo small{color:var(--mut);font-weight:400;margin-left:8px}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:8px;cursor:pointer;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--ac);color:#02110a}
+.sp{flex:1}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:11px;padding:7px 12px;cursor:pointer;font-weight:600}
+.ib:hover{border-color:var(--ac);color:var(--ac)}
+/* panels */
+.panel{position:fixed;top:72px;bottom:12px;z-index:800;display:flex;flex-direction:column;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#left{left:12px;width:310px}#right{right:12px;width:410px}
+#left.off{transform:translateX(-340px);opacity:0;pointer-events:none}
+#right.off{transform:translateX(440px);opacity:0;pointer-events:none}
+.ph{padding:14px 16px 6px;font-weight:700;font-size:12px;letter-spacing:1.4px;color:var(--mut);text-transform:uppercase}
+.pb{padding:4px 16px 16px;overflow-y:auto;flex:1}
+label{display:block;color:var(--mut);font-size:11px;margin:10px 0 4px}
+.in{width:100%;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);padding:0 12px;outline:0}
+.in:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(45,255,154,.15)}
+select.in option{background:#0f1720}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{width:100%;height:40px;margin-top:12px;border:0;border-radius:11px;font-weight:700;color:#02110a;cursor:pointer;background:linear-gradient(135deg,var(--ac),var(--ac2));transition:.15s}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.s{background:rgba(255,255,255,.07);color:var(--tx);margin-top:8px}
+.sw{display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer;color:var(--tx);font-size:13px}
+.sw input{accent-color:var(--ac)}
+.sug{position:relative}.sug ul{position:absolute;left:0;right:0;z-index:5;margin:3px 0 0;padding:4px;list-style:none;background:#0f1720;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+.sug li{padding:8px 10px;border-radius:8px;cursor:pointer}.sug li:hover{background:rgba(255,255,255,.07)}.sug small{display:block;color:var(--mut)}
+/* tabs */
+.tabs{display:flex;gap:2px;margin:0 12px;padding:3px;background:rgba(255,255,255,.06);border-radius:11px}
+.tabs button{flex:1;border:0;background:none;padding:7px 2px;border-radius:8px;font-weight:600;font-size:12px;color:var(--mut);cursor:pointer}
+.tabs button.on{background:rgba(255,255,255,.1);color:var(--ac)}
+.tab{display:none}.tab.on{display:block;animation:up .3s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+/* score */
+.hero{display:flex;align-items:center;gap:16px;padding:10px 0}
+.ring{position:relative;width:128px;height:128px;flex:none}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.ring .bg{stroke:rgba(255,255,255,.08)}.ring .fg{stroke:var(--ac);stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset 1s,stroke .5s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
+.hero h3{margin:0 0 4px;font-size:18px}.hero p{margin:0;color:var(--mut)}
+.bars div.r{margin:9px 0}.bars span{display:flex;justify-content:space-between;margin-bottom:4px}
+.bars i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.bars i u{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .8s}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}.kv span{color:var(--mut)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kpi div{padding:10px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}.kpi b{display:block;font-size:20px;color:var(--ac)}.kpi small{color:var(--mut)}
+.cv{position:relative;height:220px;margin:8px 0}
+.hint{color:var(--mut);padding:14px 0}
+h4{margin:14px 0 4px;font-size:13px}
+/* drawer */
+#drawer{position:fixed;left:334px;right:434px;bottom:12px;height:250px;z-index:800;display:flex;flex-direction:column;overflow:hidden;transition:height .3s}
+#drawer.min{height:46px}
+.dh{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+.dh small{color:var(--mut);font-weight:400}
+.tw{overflow:auto;flex:1}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:#0d141c;text-align:left;padding:7px 10px;color:var(--mut);font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+td{padding:7px 10px;border-top:1px solid var(--line)}tr.row{cursor:pointer}tr.row:hover{background:rgba(45,255,154,.08)}
+/* leaflet */
+.leaflet-container{font-family:inherit}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0f1720;color:var(--tx);border:1px solid var(--line)}
+.pin{font-size:20px;text-align:center;filter:drop-shadow(0 2px 3px #000)}
+.leg{background:var(--gl);padding:8px 10px;border-radius:12px;border:1px solid var(--line);font-size:11px;line-height:17px}.leg i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+#load{position:fixed;top:68px;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));z-index:999;transition:width .4s}
+/* welcome */
+#wel{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:rgba(3,6,10,.6);backdrop-filter:blur(6px)}
+#wel .gl{max-width:560px;padding:28px;line-height:1.6}#wel h2{margin:0 0 8px;font-size:24px}#wel small{color:var(--mut)}
+@media(max-width:1100px){#drawer{left:12px;right:12px;bottom:12px;height:200px}.panel{bottom:226px}#right{width:360px}}
+@media(max-width:760px){#left,#right{width:calc(100vw - 24px)}.logo small,.seg{display:none}}
+</style>
 </head>
 <body>
-<div id="main-split">
-	<div id="title">	<h1> 🌎 GeoViable - Plataforma para el análisis de la viabilidad comercial en México</h1>	</div>
+<div id="load"></div>
+<div id="map"></div>
 
-	<div id="top-row">
-		<div id="controls" class="panel">
-		  <p><label> 1️⃣ Establecimiento:</label>
-		  <input type="text" id="condi" value="taqueria" /></p>
-		  <p><label>Latitud:   </label>
-		  <input type="text" id="lat" value="19.432650801677962" /></p>
-		  <label>Longitud:</label>
-		  <input type="text" id="lon" value="-99.13316794583835" />
-		  <p><label>Radio (mts):</label>
-		  <input type="number" id="mts" value="1000" /></p>
-		  <button id="btnBuscar">Buscar</button>
-			<hr>
-			<label for="filtroEstado">2️⃣ Entidad:</label>
-			<select id="filtroEstado">
-			  <option value="todos">Todos</option>
-				<option value="AGS">Aguascalientes</option>
-				<option value="BC">Baja California</option>
-				<option value="BCS">Baja California Sur</option>
-				<option value="CAM">Campeche</option>
-				<option value="COA">Coahuila</option>
-				<option value="COL">Colima</option>
-				<option value="CHP">Chiapas</option>
-				<option value="CHIH">Chiahuahua</option>
-				<option value="CDMX">Ciudad de México</option>
-				<option value="DGO">Durango</option>
-		        <option value="GTO">Guanajuato</option>
-				<option value="GRO">Guerrero</option>
-			    <option value="HGO">Hidalgo</option>
-				<option value="JAL">Jalisco</option>
-				<option value="MEX">Estado de México</option>
-				<option value="MIC">Michoacán</option>
-				<option value="MOR">Morelos</option>
-				<option value="NAY">Nayarit</option>
-				<option value="NL">NuevoLeón</option>
-				<option value="OAX">Oaxaca</option>
-				<option value="PUE">Puebla</option>
-			    <option value="QRO">Querétaro</option>
-			    <option value="QROO">Quintana Roo</option>
-				<option value="SLP">San Luis Potosí</option>
-				<option value="SIN">Sinaloa</option>
-				<option value="SON">Sonora</option>
-				<option value="TAB">Tabasco</option>
-		        <option value="TAM">Tamaulipas</option>
-				<option value="TLX">Tlaxcala</option>
-				<option value="VER">Veracruz</option>
-				<option value="YUC">Yucacán</option>
-				<option value="ZAC">Zacatecas</option>	  
-			</select>
-				<hr>
-				<p><label>3️⃣ Busque un lugar:</label>
-				<div id="photon-container"></div></p>
-			    <hr>
-				<label>4️⃣ </label>
-				<button id="Ubicacion">Buscar por ubicación</button>
-				<hr>
-				<button id="btnExportar">Exportar a PDF</button>
-			    <hr>
-			</div>
-		
-		<div id="map" class="panel"></div>
-	
+<header id="top" class="gl">
+  <div class="logo">🌎 Geo<b>Viable</b><small>Viabilidad comercial · México</small></div>
+  <div class="sp"></div>
+  <div class="seg" id="bases"><button data-b="dark" class="on">Oscuro</button><button data-b="light">Claro</button><button data-b="sat">Satélite</button></div>
+  <button class="ib" id="tL">⚙️ Análisis</button><button class="ib" id="tR">📊 Resultados</button><button class="ib" id="pdf">⬇️ PDF</button>
+</header>
 
-<!-- ================== CHART PANEL ================== -->
-		<div id="chart" class="panel">
-		  <h3>📊 ¿A quién le vas a vender?</h3>
-		  <div id="info-content"></div>
-		  <canvas id="myChart"></canvas>	
-		</div>
-		
-<!-- ================== URBANO PANEL ================== -->
-	<div id="otro" class="panel">
-		<div id="urbano" class="panel">
-			<h3>💵 Confianza del consumidor</h3>
-			<h4 style="font-size:10px;text-align: center;margin: 2px;color:#ffffff;">Comparando la SITUACIÓN ECONÓMICA ACTUAL con la de HACE UN AÑO, ¿Cómo considera en el MOMENTO ACTUAL las 
-				posibilidades de que usted o alguno de los integrantes de este hogar realice compras tales como muebles, televisor, lavadora, otros aparatos...?</h4>
-			<h1 style="font-size:56px;text-align: center;margin: 2px;">30.2%</h1>
-			<h4 style="font-size:12px;text-align: center;margin: 2px;color:#8b8b8b;">⬇️ 0.6% con respecto al año anterior</h4>
-			 <iframe
-			    id="frmIE"
-			    src="https://www.inegi.org.mx/app/widgetgenerico/widget.html?IdSeries=,454219|0-0|3"
-			    width="100%"
-			    height="250"
-			    scrolling="si"
-			    frameborder="0"
-			    style="border:none;"
-			  ></iframe>
-		</div>
-
-	<div id="scatter" class="panel">
-		  <h3>📉 ¿Como está la situación social?</h3>
-		  <canvas id="scatterChart"></canvas>
-		</div>
-	</div>
-		
-	<!-- SIDEBAR -->
-			
-	<div id="sidebar" class="panel">
-		   <h3>📑 Ficha de información municipal</h3>
-		    <div id="sidebar-content">Hága clic en una zona para conocer su información</div>
-			<div id="resultadosBusqueda"></div>
-	</div>
-	
-
-	<div id="telaraña" class="panel">
-			  <h3>💯 Evaluación general de la plaza</h3>
-			
-			  <!-- Scores numéricos -->
-			  <div id="scores-plaza"></div>
-			
-			  <!-- Gráfica radar -->
-			  <div style="width:100%; height:100%;">
-			    <canvas id="radarEvaluacion"></canvas>
-			  </div>
-			
-			<div id="speed" class="panel">
-		  <h3>📉 Resultado </h3>
-		</div>
-	</div>
-
-</div>
-
-	
-
-<!-- LISTADO -->
-<div id="listado" class="panel">
-  <div id="listado-header" style="display:flex;justify-content:space-between;align-items:center;">
-    <h3>📍 ¿Quién es tu competencia?</h3>
+<aside id="left" class="panel gl">
+  <div class="ph">1 · Define tu negocio</div>
+  <div class="pb">
+    <label>Giro / establecimiento</label><input class="in" id="condi" value="taqueria">
+    <div class="g2"><div><label>Latitud</label><input class="in" id="lat" value="19.43265"></div><div><label>Longitud</label><input class="in" id="lon" value="-99.13317"></div></div>
+    <label>Radio de análisis: <b id="rv">1000</b> m</label><input type="range" id="mts" min="200" max="5000" step="100" value="1000" style="width:100%;accent-color:#2dff9a">
+    <button class="btn" id="btnBuscar">🔎 Analizar competencia</button>
+    <label>2 · Entidad</label><select class="in" id="filtroEstado"><option value="todos">Todas las disponibles</option></select>
+    <label>3 · Buscar lugar</label><div class="sug"><input class="in" id="q" placeholder="Dirección, colonia, ciudad…" autocomplete="off"><ul id="qs" hidden></ul></div>
+    <button class="btn s" id="btnLoc">🎯 Usar mi ubicación</button>
+    <label>Capas</label>
+    <label class="sw"><input type="checkbox" id="cHive" checked> Hexágonos de población (HIVE)</label>
+    <label class="sw"><input type="checkbox" id="cNse"> Nivel socioeconómico (NSE)</label>
+    <p class="hint" style="padding:8px 0 0">💡 Clic en un hexágono para evaluar la plaza. Clic derecho (o mantener pulsado) mueve el punto de análisis.</p>
   </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Nombre</th><th>Dirección</th><th>Teléfono</th><th>Personal ocupado</th><th>Clase</th>
-      </tr>
-    </thead>
-    <tbody id="tablaResultados"></tbody>
-  </table>
-</div>
+</aside>
 
-</div>
+<aside id="right" class="panel gl">
+  <div class="ph">2 · Evaluación de la plaza</div>
+  <div class="tabs" id="tabs"><button data-t="sc" class="on">Score</button><button data-t="po">Población</button><button data-t="en">Entorno</button><button data-t="so">Social</button></div>
+  <div class="pb">
+    <section class="tab on" id="t-sc">
+      <div class="hero"><div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="bg" cx="64" cy="64" r="54"/><circle class="fg" id="fg" cx="64" cy="64" r="54"/></svg><b id="sv">–</b></div>
+      <div><h3 id="sl">Sin evaluar</h3><p id="sn">Selecciona un hexágono en el mapa</p></div></div>
+      <div class="bars" id="bars"></div>
+      <div class="cv"><canvas id="radar"></canvas></div>
+    </section>
+    <section class="tab" id="t-po"><div id="ficha"><p class="hint">Selecciona un hexágono.</p></div><div class="cv"><canvas id="pop"></canvas></div></section>
+    <section class="tab" id="t-en"><div id="urb"><p class="hint">Selecciona un hexágono.</p></div></section>
+    <section class="tab" id="t-so">
+      <h4>Delitos por municipio (top 8)</h4><div class="cv" style="height:260px"><canvas id="crime"></canvas></div>
+      <h4>Confianza del consumidor (INEGI)</h4><div id="inegi" class="kv"><span>Indicador nacional</span><b>…</b></div>
+      <iframe src="https://www.inegi.org.mx/app/widgetgenerico/widget.html?IdSeries=,454219|0-0|3" style="width:100%;height:240px;border:0;border-radius:12px;background:#fff;margin-top:8px"></iframe>
+    </section>
+  </div>
+</aside>
 
+<section id="drawer" class="gl">
+  <div class="dh" id="dh">📍 ¿Quién es tu competencia? <small id="dn">sin resultados</small><span class="sp"></span><button class="ib" id="csv" style="padding:4px 10px">CSV</button><span id="dc">▾</span></div>
+  <div class="tw"><table><thead><tr><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th>Personal</th><th>Clase</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
 
-	<div id="welcomeBox">
- 		<div id="welcomeContent">
-   	 <span id="closeWelcome">&times;</span>
-    	<h2>👋 Bienvenido</h2>
-   	 <p>A este webmap donde podrá encontrar información sociodemográfica, económica y urbana de las manchas urbanas de ciudades de México.<br></p>
-		<p>Conozca la situación social, el status económico, el potencial comercial, la competencia que tendrá su negocio, los elementos urbanos atractores de clientes potenciales, el perfil de los habitantes 
-		de la zona donde se encontrará su emprendimiento, franquicia y/o sucursal.</p>
-		<p>Busque en el recuadro superior el giro de su interés, y/o de clic sobre los hexágonos para conocer la información sobre un municipio, zona, lugar o donde se encuentra usted.</p> 
-		<p>Renuncia de responsabilidad: Toda la información geoestadística aquí presentada es elaborada y por consiguiente propiedad de los institutos, organismos, asociaciones y/o secretarías respectivamente. Whereon sólo procesa y presenta los datos.</p>  
- 	 </div>
-</div>
+<div id="wel"><div class="gl"><h2>👋 Bienvenido a GeoViable</h2>
+<p>Explora información sociodemográfica, económica y urbana de las manchas urbanas de México: conoce la competencia, el perfil de los habitantes y el potencial comercial antes de abrir tu negocio, franquicia o sucursal.</p>
+<button class="btn" id="go">Comenzar</button>
+<p><small>Renuncia de responsabilidad: la información geoestadística pertenece a los institutos, organismos y secretarías que la generan. Whereon solo la procesa y presenta.</small></p></div></div>
 
-
-<!-- plugins local JS -->
-<script src="js/L.Control.Locate.min.js"></script>
-	
 <script>
-document.addEventListener("DOMContentLoaded", function() {
+/* ===================== CONFIG ===================== */
+// ⚠️ Token expuesto en el cliente: restringe su uso o muévelo a un backend/proxy.
+const TOKEN = "33602899-98fd-4db7-8ce9-41c0330f1d7e";
+const DENUE = "https://www.inegi.org.mx/app/api/denue/v1/consulta/buscar";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => Number(v) || 0, fmt = v => num(v).toLocaleString("es-MX");
+const clamp = v => Math.max(0, Math.min(100, v));
+const norm = (v, a, b) => b === a ? 50 : clamp((v - a) / (b - a) * 100);
+const debounce = (f, ms = 350) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
+const loading = p => { $("load").style.width = p + "%"; if (p >= 100) setTimeout(() => $("load").style.width = 0, 400); };
+const getVar = n => { try { return eval(n); } catch (e) { return null; } };   // tolera archivos de datos faltantes
 
-  // ====== SPLIT PRINCIPAL (vertical: título / fila / listado) ======
-  Split(['#title', '#top-row', '#listado'], {
-    sizes: [2, 65, 33],
-    direction: 'vertical',
-    gutterSize: 3,
-    minSize: [60, 200, 150],
-    onDragEnd: () => { if (window.map) map.invalidateSize(); }
-  });
+/* ===================== MAPA ===================== */
+const map = L.map("map", { center: [22.5, -99], zoom: 5, minZoom: 3, maxZoom: 18, zoomControl: false });
+L.control.zoom({ position: "bottomright" }).addTo(map);
+const att = '&copy; OpenStreetMap &copy; CARTO';
+const bases = {
+  dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: att, crossOrigin: true }),
+  light: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { attribution: att, crossOrigin: true }),
+  sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri, Maxar", crossOrigin: true })
+};
+let base = bases.dark.addTo(map);
+$("bases").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  map.removeLayer(base); base = bases[b.dataset.b].addTo(map); base.bringToBack();
+  document.querySelectorAll("#bases button").forEach(x => x.classList.toggle("on", x === b)); };
 
-  // ====== SPLIT SECUNDARIO (horizontal: controls / map / chart / otro / sidebar) ======
-  Split(['#controls', '#map', '#chart', '#otro', '#sidebar','#telaraña'], {
-    sizes: [15, 20, 15, 15, 15, 20],
-    direction: 'horizontal',
-    gutterSize: 3,
-    minSize: [100, 100, 100, 100, 100, 100],
-    onDragEnd: () => { if (window.map) map.invalidateSize(); }
-  });
-
-  // ====== SPLIT VERTICAL INTERNO (urbano / scatter) ======
-  Split(['#urbano', '#scatter'], {
-    sizes: [50, 50],
-    direction: 'vertical',
-    gutterSize: 3,
-    onDragEnd: () => { if (window.map) map.invalidateSize(); }
-  });
-
-  // ====== SPLIT VERTICAL INTERNO (urbano / scatter) ======
-  Split(['#scores-plaza','#radarEvaluacion','#speed'], {
-    sizes: [33, 33, 33],
-    direction: 'vertical',
-    gutterSize: 3,
-    onDragEnd: () => { if (window.map) map.invalidateSize(); }
-  });
-});
-
-
-  // ================== ESTILO GUTTERS ==================
-  const gutters = document.querySelectorAll('.gutter');
-  gutters.forEach(g => {
-    g.style.background = '#00793a';
-    g.style.border = 'none';
-    g.style.transition = 'background 0.2s ease';
-    g.addEventListener('mouseenter', () => g.style.background = '#00b050');
-    g.addEventListener('mouseleave', () => g.style.background = '#00793a');
-  });
-
-
-  // ========== MAPA + CAPAS ==========
-  const map = L.map('map',{
-			center: [22.5, -97.5],
-			zoom: 4,
-			maxZoom: 18,
-			minZoom: 2, 
-			});
-	  
-
-			// 🌍 Mapa claro (OSM estándar)
-			const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-			  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-			});
-			
-			// 🌃 Mapa oscuro (Carto Dark)
-			const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-			  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://www.carto.com/">CARTO</a>'
-			});
-			
-			// ☀️ Carto Light
-			const light = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-			  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://www.carto.com/">CARTO</a>'
-			});
-			
-			// 🛰️ Esri Satélite
-			const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-			  attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
-			});
-	
-			
-			// 👀 Agregar el mapa base por defecto (ejemplo: OSM claro)
-			dark.addTo(map);
-	
-
-		// ================== Cerrar con la X ====================
-		document.getElementById("closeWelcome").addEventListener("click", () => {
-		  document.getElementById("welcomeBox").style.display = "none";
-		});
-		
-		// Cerrar haciendo clic en el mapa
-		map.on("click", () => {
-		  document.getElementById("welcomeBox").style.display = "none";
-		});
-
-
-
-	
-  // ========== VARIABLES COMPARTIDAS (evita ReferenceError) ==========
-  var x = null;            // geojson temporal usado por photon
-  var marker = null;       // marcador temporal usado por photon
-  var last = null;
-
-  // ========== LOCATE ======================
-	  L.control.locate({ locateOptions: { maxZoom: 10 } }).addTo(map);
-	  var draggableMarker;
-		map.on("locationfound", function (e) {
-	  if (draggableMarker) {
-	    draggableMarker.setLatLng(e.latlng);
-	  } else {
-	    draggableMarker = L.marker(e.latlng, { draggable: true }).addTo(map);
-	
-	    // Cuando se arrastra, actualizamos inputs
-	    draggableMarker.on("dragend", function (ev) {
-	      var pos = ev.target.getLatLng();
-	      document.getElementById("lat").value = pos.lat.toFixed(6);
-	      document.getElementById("lon").value = pos.lng.toFixed(6);
-	    });
-	  }
-	
-	  // Guardar coordenadas iniciales en los inputs
-	  document.getElementById("lat").value = e.latlng.lat.toFixed(6);
-	  document.getElementById("lon").value = e.latlng.lng.toFixed(6);
-	  map.setView(e.latlng, 15);
-	});
-	
-	// Si falla la localización
-	map.on("locationerror", function () {
-	  alert("No se pudo obtener tu ubicación");
-	});
-
-	
-  // ======================= DENUE =============================================
- //const token = "33602899-98fd-4db7-8ce9-41c0330f1d7e";
-
-// 🔹 Función auxiliar para asignar íconos según la actividad
-function getBootstrapIconFromActividad(actividad) {
-  if (!actividad) return L.divIcon({ className: "custom-pin", html: "📍" });
-
-  actividad = actividad.toLowerCase();
-  if (actividad.includes("pizza") || actividad.includes("pizzería")) {
-    return L.divIcon({ className: "custom-pin", html: "🍕" });
-  } else if (actividad.includes("escuela") || actividad.includes("colegio") || actividad.includes("prepa") || actividad.includes("preparatoria") || actividad.includes("universidad")) {
-    return L.divIcon({ className: "custom-pin", html: "🏫" });
-  } else if (actividad.includes("banco")|| actividad.includes("banca multiple")) {
-    return L.divIcon({ className: "custom-pin", html: "🏦" });
-  } else if (actividad.includes("hotel") || actividad.includes("motel") || actividad.includes("hostal")) {
-    return L.divIcon({ className: "custom-pin", html: "🏨" });
-  } else if (actividad.includes("super") || actividad.includes("bodega") || actividad.includes("tienda") || actividad.includes("abarrotes")) {
-    return L.divIcon({ className: "custom-pin", html: "🛒" });
-  } else if (actividad.includes("tacos") || actividad.includes("taquería") || actividad.includes("taqueria") || actividad.includes("comida mexicana")) {
-    return L.divIcon({ className: "custom-pin", html: "🌮" });
-  } else if (actividad.includes("hamburguesas") || actividad.includes("hamburgueseria") || actividad.includes("hamburgueseria")) {
-    return L.divIcon({ className: "custom-pin", html: "🍔" });
-  } else if (actividad.includes("sushi")) {
-    return L.divIcon({ className: "custom-pin", html: "🍜" });
-  }
-  
-   
-
-  // valor por defecto
-  return L.divIcon({ className: "custom-pin", html: "📍" });
+/* ===================== CAPAS HIVE / NSE ===================== */
+const ENT = { AGS: ["Aguascalientes", "hive_ags"], CDMX: ["Ciudad de México", "hive_cdmx"], GTO: ["Guanajuato", "hive_gto"], HGO: ["Hidalgo", "hive_hgo"],
+  MEX: ["Estado de México", "hive_edomex"], MOR: ["Morelos", "hive_mor"], NAY: ["Nayarit", "hive_nay"], PUE: ["Puebla", "hive_pue"],
+  QRO: ["Querétaro", "hive_qro"], SLP: ["San Luis Potosí", "hive_slp"], TLX: ["Tlaxcala", "hive_tlax"] };
+const popColor = d => d > 50000 ? "#ff4d6d" : d > 25000 ? "#ff9f43" : d > 10000 ? "#ffe66d" : d > 5000 ? "#7ee081" : d > 1 ? "#38bdf8" : "#2d3748";
+const hexStyle = f => ({ fillColor: popColor(num(f.properties?.POBTOT_sum)), weight: 1, opacity: .8, color: "#fff", fillOpacity: .6 });
+let selected = null;
+const hiveLayers = {}, hiveGroup = L.featureGroup().addTo(map);
+for (const [k, [name, v]] of Object.entries(ENT)) {
+  const data = getVar(v); if (!data) continue;
+  hiveLayers[k] = L.geoJSON(data, { style: hexStyle, onEachFeature: (f, l) => {
+    l.on({ mouseover: () => l !== selected && l.setStyle({ weight: 2.5, fillOpacity: .85 }), mouseout: () => l !== selected && l.setStyle(hexStyle(f)), click: () => analyze(f, l) }); } });
+  hiveGroup.addLayer(hiveLayers[k]);
+  $("filtroEstado").insertAdjacentHTML("beforeend", `<option value="${k}">${name}</option>`);
 }
+const nseColor = t => ({ "A/B": "#1f77b4", "C+": "#0ddec9", "C": "#2ca02c", "C-": "#95de0d", "D+": "#ffd200", "D": "#ff7f0e", "E": "#d62728" }[t] || "#ccc");
+const nseGroup = L.featureGroup();
+["nse_ags", "nse_cdmx"].forEach(v => { const d = getVar(v); if (d) nseGroup.addLayer(L.geoJSON(d, {
+  style: f => ({ fillColor: nseColor(f.properties["NIVEL PREDOMINANTE"]), weight: 1, color: "#fff", fillOpacity: .65 }),
+  onEachFeature: (f, l) => l.bindPopup("NSE predominante: <b>" + esc(f.properties["NIVEL PREDOMINANTE"]) + "</b>") })); });
 
-// 🔹 Función principal para buscar en DENUE
-	
-	async function buscarDENUE(condi, lat, lon, mts) {
-  const token = "33602899-98fd-4db7-8ce9-41c0330f1d7e"; // tu token DENUE
-  const url = `https://www.inegi.org.mx/app/api/denue/v1/consulta/buscar/${encodeURIComponent(condi)}/${lat},${lon}/${mts}/${token}`;
+const legend = L.control({ position: "bottomleft" });
+legend.onAdd = () => { const d = L.DomUtil.create("div", "leg");
+  d.innerHTML = "<b>Población por hexágono</b><br>" + [[1,"1–5 mil"],[5001,"5–10 mil"],[10001,"10–25 mil"],[25001,"25–50 mil"],[50001,"50 mil+"]].map(([v, t]) => `<i style="background:${popColor(v)}"></i>${t}<br>`).join(""); return d; };
+legend.addTo(map);
+$("cHive").onchange = e => e.target.checked ? hiveGroup.addTo(map) : map.removeLayer(hiveGroup);
+$("cNse").onchange = e => e.target.checked ? nseGroup.addTo(map) : map.removeLayer(nseGroup);
 
+$("filtroEstado").onchange = e => {
+  hiveGroup.clearLayers();
+  const v = e.target.value; (v === "todos" ? Object.values(hiveLayers) : [hiveLayers[v]]).forEach(l => l && hiveGroup.addLayer(l));
+  const b = hiveGroup.getBounds(); if (b.isValid()) map.fitBounds(b, { padding: [40, 40] });
+  drawCrime();
+};
+
+/* ===================== PUNTO DE ANÁLISIS ===================== */
+const pin = L.marker([19.43265, -99.13317], { draggable: true, icon: L.divIcon({ className: "pin", html: "📌", iconSize: [26, 26], iconAnchor: [13, 24] }) }).addTo(map);
+const ring = L.circle(pin.getLatLng(), { radius: 1000, color: "#2dff9a", weight: 1.5, fillOpacity: .05, dashArray: "5 5" }).addTo(map);
+function setPoint(ll, zoom) {
+  pin.setLatLng(ll); ring.setLatLng(ll);
+  $("lat").value = (+ll.lat).toFixed(6); $("lon").value = (+ll.lng).toFixed(6);
+  if (zoom) map.setView(ll, zoom);
+}
+pin.on("dragend", () => setPoint(pin.getLatLng()));
+map.on("contextmenu", e => setPoint(e.latlng));
+$("mts").oninput = e => { $("rv").textContent = e.target.value; ring.setRadius(+e.target.value); };
+$("btnLoc").onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(
+  p => setPoint({ lat: p.coords.latitude, lng: p.coords.longitude }, 15), e => alert("No se pudo obtener la ubicación: " + e.message)) : alert("Geolocalización no disponible");
+
+/* Buscador de lugares (Photon, sesgado a México) */
+const qs = $("qs");
+$("q").addEventListener("input", debounce(async () => {
+  const q = $("q").value.trim(); if (q.length < 3) { qs.hidden = true; return; }
   try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&bbox=-118.5,14.5,-86.5,32.8`);
+    const items = (await r.json()).features || [];
+    qs.innerHTML = items.map((f, i) => { const p = f.properties; return `<li data-i="${i}">${esc(p.name || p.street || "Lugar")}<small>${esc([p.city, p.state].filter(Boolean).join(", "))}</small></li>`; }).join("");
+    qs.hidden = !items.length;
+    qs.onclick = e => { const li = e.target.closest("li"); if (!li) return; const [lng, lat] = items[li.dataset.i].geometry.coordinates;
+      $("q").value = items[li.dataset.i].properties.name || ""; qs.hidden = true; setPoint({ lat, lng }, 16); };
+  } catch (e) { qs.hidden = true; }
+}));
 
-    const resultados = await response.json();
+/* ===================== COMPETENCIA (DENUE) ===================== */
+const ICONS = [[/pizza/, "🍕"], [/escuela|colegio|prepa|universidad/, "🏫"], [/banc/, "🏦"], [/hotel|motel|hostal/, "🏨"], [/super|bodega|tienda|abarrotes/, "🛒"],
+  [/taco|taquer|mexicana/, "🌮"], [/hamburg/, "🍔"], [/sushi/, "🍜"], [/cafe|café/, "☕"], [/farmacia/, "💊"]];
+const iconFor = a => L.divIcon({ className: "pin", iconSize: [24, 24], html: (ICONS.find(([r]) => r.test((a || "").toLowerCase())) || [0, "📍"])[1] });
+let denueLayer = L.layerGroup().addTo(map), rows = [];
 
-    // 📍 Limpiar tabla y pines anteriores
-    document.getElementById("tablaResultados").innerHTML = "";
-    if (window.denueLayer) {
-      map.removeLayer(window.denueLayer);
-    }
-    window.denueLayer = L.layerGroup().addTo(map);
-
-    // 📊 Procesar resultados
-    resultados.forEach(item => {
-      // --- Agregar fila en la tabla ---
-      const row = `
-        <tr>
-          <td>${item.Nombre || "Sin nombre"}</td>
-          <td>${item.Calle || ""} ${item.Num_Exterior || ""}, ${item.Colonia || ""}, ${item.Municipio || ""}</td>
-          <td>${item.Telefono || "N/D"}</td>
-          <td>${item.Estrato || "N/D"}</td>
-          <td>${item.Clase_actividad || "N/D"}</td>
-        </tr>
-      `;
-      document.getElementById("tablaResultados").insertAdjacentHTML("beforeend", row);
-
-      // --- Agregar marcador en el mapa ---
-      const marker = L.marker([item.Latitud, item.Longitud], {
-        icon: getBootstrapIconFromActividad(item.Clase_actividad)
-      }).bindPopup(`<b>${item.Nombre}</b><br>${item.Clase_actividad}<br>${item.Calle || ""}, ${item.Colonia || ""}`);
-      marker.addTo(window.denueLayer);
-    });
-
-    // 📌 Mostrar en el sidebar un resumen
-    mostrarResultadosBusqueda(condi, resultados.length);
-
-  } catch (error) {
-    console.error("Error en buscarDENUE:", error);
-    alert("❌ No se pudieron obtener resultados del DENUE.");
-  }
+async function denue(cond, lat, lon, r) {
+  const res = await fetch(`${DENUE}/${encodeURIComponent(cond)}/${lat},${lon}/${r}/${TOKEN}`);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const d = await res.json(); return Array.isArray(d) ? d : [];
 }
-
-// ================== GRÁFICA ==================
-let chart = new Chart(document.getElementById("myChart"), {
-  type: "pie",
-  data: {
-    labels: ["0-14 años", "15-64 años", "65+ años"],
-    datasets: [{
-      backgroundColor: ["#00ae4d", "#99ca3c", "#d7df23"],
-      data: [0, 0, 0]
-    }]
-  },
-  options: {
-    responsive: true,
-	maintainAspectRatio: true,
-    title: {
-      display: true,
-      text: "Población según grupo de edad"
-    }
-  }
-});
-
-// ================== FUNCIONES DE IMPRESIÓN ==================
-function mostrarEnSidebar(html) {
-  const cont = document.getElementById("sidebar-content");
-  if (cont) cont.innerHTML = html;
-}
-
-function agregarEnSidebar(html) {
-  const cont = document.getElementById("sidebar-content");
-  if (cont) cont.innerHTML += html;
-}
-
-function mostrarEnGraph(html) {
-  const cont = document.getElementById("info-content");
-  if (cont) cont.innerHTML = html;
-}
-
-function mostrarEnUrbano(html) {
-  const cont = document.getElementById("sidebar-content");
-  if (cont) {
-    const bloqueUrbano = `
-      <div id="info-urbano">
-        ${html}
-      </div>
-    `;
-    cont.innerHTML += bloqueUrbano;
-  }
-}
-
-
-
-
-// ================== FUNCIONES URBANOS ==================
-function procesarDENUE(resumen, extras) {
-  let listado =  `<h3>🏙️ Elementos urbanos dentro de la zona</h3>`;
-
-   listado += "<ul>";
-	
-	for (const [cat, num] of Object.entries(resumen)) {
-    listado += `<li>${getEmojiCategoria(cat)} <strong>${cat}:</strong> ${num}</li>`;
-  }
-  listado += "</ul>";
-  listado += "<ul>";
-	
-    if (Object.keys(extras).length > 0) {
-      listado += "<h3>🔍 Otros establecimientos:</h3><ul>";
-      for (const [cat, num] of Object.entries(extras)) {
-        listado += `<li>📍 <strong>${cat}:</strong> ${num}</li>`;
-      }
-      listado += "</ul>";
-    }
-
-  mostrarEnUrbano(listado);
-}
-
-function getEmojiCategoria(cat) {
-  const emojis = {
-    "Bancos": "🏦",
-    "Supermercados": "🛒",
-    "Escuelas": "🏫",
-    "Hoteles": "🏨"
-  };
-  return emojis[cat] || "📍";
-}
-
-
-// ================= UTILIDADES =================
-function safeNumber(val) {
-  return isNaN(val) || val === null ? 0 : Number(val);
-}
-
-function normalizarMinMax(valor, min, max) {
-  if (max === min) return 50;
-  return Math.max(0, Math.min(100, ((valor - min) / (max - min)) * 100));
-}
-
-// ================= RANGOS GLOBALES =================
-// Ajustables después con datos reales
-const rangos = {
-  delitos: { min: 0, max: 100000 },
-  creditos: { min: 0, max: 900000 },
-  densidad: { min: 0, max: 50 },
-  comercial: { min: 0, max: 50 }
+$("btnBuscar").onclick = async () => {
+  const c = $("condi").value.trim(), lat = parseFloat($("lat").value), lon = parseFloat($("lon").value), r = +$("mts").value;
+  if (!c || isNaN(lat) || isNaN(lon)) return alert("Completa giro y coordenadas.");
+  loading(30); $("dn").textContent = "buscando…";
+  try {
+    rows = await denue(c, lat, lon, r); loading(100);
+    denueLayer.clearLayers();
+    $("tb").innerHTML = rows.map((i, n) => `<tr class="row" data-n="${n}"><td>${esc(i.Nombre) || "Sin nombre"}</td><td>${esc([i.Calle, i.Num_Exterior, i.Colonia, i.Municipio].filter(Boolean).join(", "))}</td><td>${esc(i.Telefono) || "N/D"}</td><td>${esc(i.Estrato) || "N/D"}</td><td>${esc(i.Clase_actividad) || "N/D"}</td></tr>`).join("");
+    rows.forEach(i => { if (i.Latitud && i.Longitud) L.marker([i.Latitud, i.Longitud], { icon: iconFor(i.Clase_actividad) })
+      .bindPopup(`<b>${esc(i.Nombre)}</b><br>${esc(i.Clase_actividad)}<br>${esc(i.Calle)}, ${esc(i.Colonia)}`).addTo(denueLayer); });
+    $("dn").textContent = `${rows.length} establecimientos de «${c}» en ${r} m`;
+    $("drawer").classList.remove("min"); $("dc").textContent = "▾";
+    if (rows.length) map.fitBounds(ring.getBounds(), { padding: [60, 60] });
+  } catch (e) { loading(100); $("dn").textContent = "error"; alert("No se pudieron obtener resultados del DENUE (" + e.message + ")."); }
+};
+$("tb").onclick = e => { const tr = e.target.closest("tr"); const i = rows[tr?.dataset.n]; if (i) map.flyTo([i.Latitud, i.Longitud], 18); };
+$("dh").onclick = e => { if (e.target.id === "csv") return; const m = $("drawer").classList.toggle("min"); $("dc").textContent = m ? "▴" : "▾"; };
+$("csv").onclick = () => {
+  if (!rows.length) return alert("No hay resultados que exportar.");
+  const cols = ["Nombre", "Calle", "Num_Exterior", "Colonia", "Municipio", "Telefono", "Estrato", "Clase_actividad", "Latitud", "Longitud"];
+  const csv = [cols.join(",")].concat(rows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "competencia.csv"; a.click();
 };
 
-// ================= SCORE DELICTIVO (NEGATIVO) =================
-function calcularScoreDelictivo(props) {
-  const robo = safeNumber(props["robo a neg"]);
-  const ext = safeNumber(props["extorsión"]);
-  const narco = safeNumber(props["narcomenud"]);
-  const poblacion = safeNumber(props.POBTOT_sum);
+/* ===================== SCORES ===================== */
+const R = { delitos: [0, 100000], creditos: [0, 900000], densidad: [0, 50], comercial: [0, 50] };
+const scoreDelito = p => { const pob = num(p.POBTOT_sum); if (!pob) return 50;
+  return +(100 - norm((num(p["robo a neg"]) + num(p["extorsión"]) + num(p.narcomenud)) / pob * 1e5, ...R.delitos)).toFixed(1); };
+const scoreFin = p => { const pob = num(p.POBTOT_sum); if (!pob) return 50;
+  return +norm((num(p.CRED_PERS) + num(p.CRED_NOMI) + num(p.CRED_HIPOT) + num(p.CRED_AUTOM)) / pob * 1e4, ...R.creditos).toFixed(1); };
+const scoreDemo = p => +norm(num(p.POBTOT_sum) / 700, ...R.densidad).toFixed(1);
+const scoreCom = r => +norm(((r.Bancos || 0) * 15 + (r.Supermercados || 0) * 10 + (r.Escuelas || 0) * 5 + (r.Hoteles || 0) * 10) / 700, ...R.comercial).toFixed(1);
+const verdict = s => s < 30 ? ["#ff5d6c", "Riesgosa", "Plaza con condiciones adversas."] : s < 50 ? ["#ff9f43", "Moderada", "Requiere análisis y cautela."]
+  : s < 70 ? ["#ffe66d", "Aceptable", "Potencial con factores a vigilar."] : s < 85 ? ["#38bdf8", "Buena", "Condiciones favorables."] : ["#2dff9a", "Excelente", "Plaza muy atractiva."];
 
-  if (poblacion === 0) return 50;
-
-  const tasa = ((robo + ext + narco) / poblacion) * 100000;
-
-  return Number(
-    100 -
-    normalizarMinMax(tasa, rangos.delitos.min, rangos.delitos.max)
-  ).toFixed(1);
+/* ===================== GRÁFICAS ===================== */
+Chart.defaults.color = "#8196a6"; Chart.defaults.font.family = "'Space Grotesk',sans-serif"; Chart.defaults.borderColor = "rgba(255,255,255,.08)";
+const radar = new Chart($("radar"), { type: "radar", data: { labels: ["Social", "Económico", "Demográfico", "Urbano"], datasets: [{ data: [0, 0, 0, 0], backgroundColor: "rgba(45,255,154,.2)", borderColor: "#2dff9a", pointBackgroundColor: "#2dff9a", borderWidth: 2 }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: "transparent", font: { size: 9 } }, pointLabels: { color: "#e8f0f6" } } } } });
+const pop = new Chart($("pop"), { type: "doughnut", data: { labels: ["0–14 años", "15–64 años", "65+ años"], datasets: [{ data: [0, 0, 0], backgroundColor: ["#38bdf8", "#2dff9a", "#ffe66d"], borderWidth: 0 }] },
+  options: { maintainAspectRatio: false, cutout: "62%", plugins: { title: { display: true, text: "Población por grupo de edad", color: "#e8f0f6" } } } });
+const crime = new Chart($("crime"), { type: "bar", data: { labels: [], datasets: [
+  { label: "Robo a negocio", data: [], backgroundColor: "#ff6384" }, { label: "Extorsión", data: [], backgroundColor: "#38bdf8" }, { label: "Narcomenudeo", data: [], backgroundColor: "#ffe66d" }] },
+  options: { maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { maxRotation: 60, font: { size: 9 } } }, y: { stacked: true } } } });
+function drawCrime() {
+  const m = {}; hiveGroup.eachLayer(g => g.eachLayer && g.eachLayer(l => { const p = l.feature?.properties || {}, k = (p.nomgeo || "").trim(); if (k && !m[k]) m[k] = p; }));
+  const top = Object.entries(m).map(([k, p]) => [k, num(p["robo a neg"]), num(p["extorsión"]), num(p.narcomenud)]).sort((a, b) => (b[1] + b[2] + b[3]) - (a[1] + a[2] + a[3])).slice(0, 8);
+  crime.data.labels = top.map(t => t[0]); [1, 2, 3].forEach(i => crime.data.datasets[i - 1].data = top.map(t => t[i])); crime.update();
 }
+drawCrime();
 
-// ================= SCORE FINANCIERO (POSITIVO) =================
-function calcularScoreFinanciero(props) {
-  const creditos =
-    safeNumber(props.CRED_PERS) +
-    safeNumber(props.CRED_NOMI) +
-    safeNumber(props.CRED_HIPOT) +
-    safeNumber(props.CRED_AUTOM);
+/* ===================== ANÁLISIS DE HEXÁGONO ===================== */
+async function analyze(f, layer) {
+  const p = f.properties || {};
+  if (selected) selected.setStyle(hexStyle(selected.feature)); selected = layer; layer.setStyle({ weight: 3, color: "#2dff9a", fillOpacity: .85 });
+  setPoint(layer.getBounds().getCenter());
+  const pt = num(p.POBTOT_sum), a = num(p.POB0_14_sum), b = num(p.POB15_64_sum), c = num(p.POB65_MAS_sum), d = v => (v / 700).toFixed(1);
+  $("ficha").innerHTML = `<h3 style="margin:6px 0">${esc(p.nomgeo || "Zona")}</h3>
+    ${[["Tipo", esc(p.TIPO || "N/A")], ["Población municipal", fmt(p.pobtot)], ["Población adulta municipal", fmt(p.POBADUL)], ["Índice de rezago", esc(p.REZAGO || "N/A")],
+       ["Población del hexágono", `${fmt(pt)} <small>(${d(pt)} hab/ha)</small>`], ["0–14 años", `${fmt(a)} <small>(${d(a)})</small>`], ["15–64 años", `${fmt(b)} <small>(${d(b)})</small>`], ["65+ años", `${fmt(c)} <small>(${d(c)})</small>`],
+       ["Créditos personales", fmt(p.CRED_PERS)], ["Créditos nómina", fmt(p.CRED_NOMI)], ["Créditos hipotecarios", fmt(p.CRED_HIPOT)], ["Créditos automotrices", fmt(p.CRED_AUTOM)],
+       ["Robo a negocio", fmt(p["robo a neg"])], ["Extorsión", fmt(p["extorsión"])], ["Narcomenudeo", fmt(p.narcomenud)]].map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("")}`;
+  pop.data.datasets[0].data = [a, b, c]; pop.update();
+  $("urb").innerHTML = '<p class="hint">Consultando DENUE…</p>'; loading(30);
 
-  const poblacion = safeNumber(props.POBTOT_sum);
-  if (poblacion === 0) return 50;
+  const bd = layer.getBounds(), ctr = bd.getCenter(), rad = Math.round(Math.max(bd.getNorth() - bd.getSouth(), bd.getEast() - bd.getWest()) * 111000 / 2);
+  const lists = await Promise.all(["banco", "super", "escuela", "hotel"].map(k => denue(k, ctr.lat, ctr.lng, rad).catch(() => [])));
+  const seen = new Set(), res = { Bancos: 0, Supermercados: 0, Escuelas: 0, Hoteles: 0 }, extra = {};
+  lists.flat().forEach(i => { const id = i.Id || i.CLEE || i.Nombre + i.Calle; if (seen.has(id)) return; seen.add(id);
+    const k = (i.Clase_actividad || "").toLowerCase();
+    if (/banco|banca/.test(k)) res.Bancos++; else if (/escuela|colegio|universidad/.test(k)) res.Escuelas++;
+    else if (/super|bodega|abarrotes/.test(k)) res.Supermercados++; else if (/hotel|motel|hostal/.test(k)) res.Hoteles++;
+    else { const n = (i.Clase_actividad || "Otros").trim(); extra[n] = (extra[n] || 0) + 1; } });
+  const em = { Bancos: "🏦", Supermercados: "🛒", Escuelas: "🏫", Hoteles: "🏨" };
+  $("urb").innerHTML = `<div class="kpi">${Object.entries(res).map(([k, v]) => `<div><b>${v}</b><small>${em[k]} ${k}</small></div>`).join("")}</div>` +
+    (Object.keys(extra).length ? "<h4>Otros establecimientos</h4>" + Object.entries(extra).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<div class="kv"><span>📍 ${esc(k)}</span><b>${v}</b></div>`).join("") : "");
+  loading(100);
 
-  const tasa = (creditos / poblacion) * 10000;
-
-  return normalizarMinMax(
-    tasa,
-    rangos.creditos.min,
-    rangos.creditos.max
-  ).toFixed(1);
+  const s = { "Social": scoreDelito(p), "Económico": scoreFin(p), "Demográfico": scoreDemo(p), "Urbano": scoreCom(res) };
+  const gen = +(Object.values(s).reduce((x, y) => x + y, 0) / 4).toFixed(1), [col, lab, note] = verdict(gen);
+  $("sv").textContent = gen; $("sl").textContent = lab; $("sl").style.color = col; $("sn").textContent = note;
+  $("fg").style.stroke = col; $("fg").style.strokeDashoffset = 339.3 * (1 - gen / 100);
+  $("bars").innerHTML = Object.entries(s).map(([k, v]) => `<div class="r"><span>${k}<b>${v}</b></span><i><u style="width:${v}%"></u></i></div>`).join("");
+  radar.data.datasets[0].data = Object.values(s); radar.update();
 }
-
-// ================= SCORE DEMOGRÁFICO =================
-function calcularScoreDemografico(props) {
-  const poblacion = safeNumber(props.POBTOT_sum);
-  const areaHex = 700;
-
-  const densidad = poblacion / areaHex;
-
-  return normalizarMinMax(
-    densidad,
-    rangos.densidad.min,
-    rangos.densidad.max
-  ).toFixed(1);
-}
-
-// ================= SCORE COMERCIAL =================
-function calcularScoreComercial(resumenDENUE) {
-  const ponderado =
-    (resumenDENUE.Bancos || 0) * 15 +
-    (resumenDENUE.Supermercados || 0) * 10 +
-    (resumenDENUE.Escuelas || 0) * 5 +
-    (resumenDENUE.Hoteles || 0) * 10;
-
-  const areaHex = 700;
-  const densidadComercial = ponderado / areaHex;
-
-  return normalizarMinMax(
-    densidadComercial,
-    rangos.comercial.min,
-    rangos.comercial.max
-  ).toFixed(1);
-}
-
-let radarEvaluacion;
-
-function inicializarRadar() {
-  const ctx = document.getElementById("radarEvaluacion").getContext("2d");
-
-  radarEvaluacion = new Chart(ctx, {
-    type: "radar",
-    data: {
-      labels: [
-        "Entorno social",
-        "Entorno económico",
-        "Entorno demográfico",
-        "Entorno urbano"
-      ],
-      datasets: [{
-        label: "Score de la plaza",
-        data: [50, 50, 50, 50],
-        backgroundColor: "rgba(0, 174, 77, 0.25)",
-        borderColor: "#00ae4d",
-        pointBackgroundColor: "#00ae4d",
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      scales: {
-        r: {
-          min: 0,
-          max: 100,
-          ticks: {
-            stepSize: 20,
-			backdropColor: "transparent",
-            color: "#ccc",
-			font: { size: 10 }
-          },
-          grid: { color: "#555" },
-          angleLines: { color: "#555" },
-          pointLabels: {
-            color: "#fff",
-            font: { size: 12 }
-          }
-        }
-      },
-      plugins: {
-        legend: {
-          labels: { color: "#fff" }
-        }
-      }
-    }
-  });
-}
-
-document.addEventListener("DOMContentLoaded", inicializarRadar);
-
-function mostrarScoresEnTelarana(scores) {
-  const cont = document.getElementById("scores-plaza");
-  console.log("scores-plaza:", cont, scores);
-
-  if (!cont) return;
-
-  cont.innerHTML = `
-    <div style="margin-bottom:8px;">
-      <p><b>🛡️ Entorno social:</b> ${scores.delito}</p>
-      <p><b>💳 Entorno económico:</b> ${scores.financiero}</p>
-      <p><b>👥 Entorno demográfico:</b> ${scores.demografico}</p>
-      <p><b>🏬 Entorno urbano:</b> ${scores.comercial}</p>
-    </div>
-    <hr>
-  `;
-}
-
-
-	
-// ================== EVENTOS EN HEXAGONOS ==================
-function onEachFeature(feature, layer) {
-  layer.on("click", async () => {
-    const props = feature.properties || {};
-
-    // --- Sidebar fijo ---
-    const htmlFija = `
-      <div id="info-fija">
-        <h2>${props.nomgeo || "Zona"}</h2>
-        <b>Tipo:</b> ${props.TIPO || "N/A"}<br>
-        <p><b>Población municipal total:</b> ${props.pobtot?.toLocaleString() || 0}</p>
-        <p><b>Población adulta municipal:</b> ${props.POBADUL?.toLocaleString() || 0}</p>
-        <p><b>Índice de Rezago:</b> ${props.REZAGO || "N/A"}</p><hr>
-        <p><b>Extorsión:</b> ${props["extorsión"] || 0}</p>
-        <p><b>Narcomenudeo:</b> ${props.narcomenud || 0}</p>
-        <p><b>Robo a negocio:</b> ${props["robo a neg"] || 0}</p><hr>
-        <p><b>Créditos personales:</b> ${props.CRED_PERS?.toLocaleString() || 0}</p>
-        <p><b>Créditos nómina:</b> ${props.CRED_NOMI?.toLocaleString() || 0}</p>
-        <p><b>Créditos hipotecarios:</b> ${props.CRED_HIPOT?.toLocaleString() || 0}</p>
-        <p><b>Créditos automotrices:</b> ${props.CRED_AUTOM?.toLocaleString() || 0}</p>
-      </div><hr>
-    `;
-    mostrarEnSidebar(htmlFija);
-
-    // --- Calculo y densidades ---
-    const pobTot = props.POBTOT_sum || 0;
-    const pob0_14 = props.POB0_14_sum || 0;
-    const pob15_64 = props.POB15_64_sum || 0;
-    const pob65   = props.POB65_MAS_sum || 0;
-
-    const densidadTot = (pobTot / 700).toFixed(2);
-    const densidad0_14 = (pob0_14 / 700).toFixed(2);
-    const densidad15_64 = (pob15_64 / 700).toFixed(2);
-    const densidad65 = (pob65 / 700).toFixed(2);
-
-    const infoPob = `
-      <p><b>Pertenece al municipio de:</b> ${props.nomgeo || "Zona"}</p>
-      <p><b>Población total: </b> ${pobTot.toLocaleString()} 
-        <i>(Dens.: ${densidadTot} hab/ha)</i></p>
-      <p><b>Población de 0 a 14 años: </b> ${pob0_14.toLocaleString()} 
-        <i>(Dens.: ${densidad0_14} hab/ha)</i></p>
-      <p><b>Población de 15 a 64 años: </b> ${pob15_64.toLocaleString()} 
-        <i>(Dens.: ${densidad15_64} hab/ha)</i></p>
-      <p><b>Población de +65 años: </b> ${pob65.toLocaleString()} 
-        <i>(Dens.: ${densidad65} hab/ha)</i></p>
-    `;
-    mostrarEnGraph(infoPob);
-
-    // --- Actualizar gráfica ---
-    chart.data.datasets[0].data = [pob0_14, pob15_64, pob65];
-    chart.update();
-
-    // --- Consulta DENUE ---
-    const bounds = layer.getBounds();
-    const resultados = await buscarEnHexagono(bounds, ["banco","super","escuela","hotel"]);
-
-    const resumen = { Bancos:0, Supermercados:0, Escuelas:0, Hoteles:0 };
-    const extras = {};
-
-    resultados.forEach(item => {
-      const c = (item.Clase_actividad || "").toLowerCase();
-      if (c.includes("banco") || c.includes("banca múltiple")) resumen.Bancos++;
-      else if (c.includes("escuela") || c.includes("colegio") || c.includes("universidad")) resumen.Escuelas++;
-      else if (c.includes("super") || c.includes("bodega") || c.includes("abarrotes")) resumen.Supermercados++;
-      else if (c.includes("hotel") || c.includes("motel") || c.includes("hostal")) resumen.Hoteles++;
-      else {
-        const nombre = item.Clase_actividad.trim();
-        extras[nombre] = (extras[nombre] || 0) + 1;
-      }
-    });
-
-    procesarDENUE(resumen, extras);
-
-	// ================= CALCULAR SCORES =================
-	const scoreDelito = calcularScoreDelictivo(props);
-	const scoreFinanciero = calcularScoreFinanciero(props);
-	const scoreDemo = calcularScoreDemografico(props);
-	const scoreComercial = calcularScoreComercial(resumen);
-	
-	// ================= SCORE GENERAL =================
-	const scoreGeneral = calcularScoreGeneral({
-	  delito: scoreDelito,
-	  financiero: scoreFinanciero,
-	  demografico: scoreDemo,
-	  comercial: scoreComercial
-	});
-	
-	// ================= MOSTRAR EN SPEED =================
-	mostrarScoreGeneral(scoreGeneral);
-	
-	// ================= ACTUALIZAR RADAR =================
-	if (radarEvaluacion) {
-	  radarEvaluacion.data.datasets[0].data = [
-	    Number(scoreDelito),
-	    Number(scoreFinanciero),
-	    Number(scoreDemo),
-	    Number(scoreComercial)
-	  ];
-	  radarEvaluacion.update();
-	}
-    });
-}
-
-
-  //======================= SCORE GENERAL ================================
-
-function calcularScoreGeneral(scores) {
-  const valores = [
-    Number(scores.delito),
-    Number(scores.financiero),
-    Number(scores.demografico),
-    Number(scores.comercial)
-  ];
-
-  const suma = valores.reduce((acc, v) => acc + v, 0);
-  return (suma / valores.length).toFixed(1);
-}
-
-function mostrarScoreGeneral(score) {
-  const cont = document.getElementById("speed");
-  if (!cont) return;
-
-  let color = "#00ae4d"; // verde
-  if (score < 30) color = "#d32f2f";       // rojo
-  else if (score < 50) color = "#f57c00";  // naranja
-  else if (score < 70) color = "#fbc02d";  // amarillo
-  else if (score < 85) color = "#1976d2";  // azul
-
-  cont.innerHTML = `
-    <h3>📍 Evaluación general de la plaza</h3>
-    <div style="
-      font-size:48px;
-      font-weight:bold;
-      color:${color};
-      text-align:center;
-      margin-top:10px;">
-      ${score}
-    </div>
-    <div style="text-align:center; font-size:13px; opacity:.8;">
-      Score promedio (0–100)
-    </div>
-  `;
-}
-
-
-
-
-	
-  //======================= LOGO ================================
-	var logoControl = L.control({ position: "bottomleft" });
-
-	logoControl.onAdd = function (map) {
-	    var div = L.DomUtil.create("div", "logo-leaflet");
-	    div.innerHTML = '<img src="images/WhereOn-Blanco-Vert.png" style="width:80px; opacity:0.9;">';
-	    return div;
-	};
-	
-	logoControl.addTo(map);
-  
-  // ========== ESTILO / LAYERS ==========
-  function getColor(d) {
-    return d > 50000 ? '#d7191c' :
-           d > 25000 ? '#fdae61' :
-           d > 10000 ? '#ffffbf' :
-           d > 5000  ? '#abdda4' :
-           d > 1     ? '#2b83ba':
-		               '#2d2d2d';
-  }
-  
-	function style(feature) {
-    return {
-      fillColor: getColor(feature.properties?.["POBTOT_sum"]),
-      weight: 2, opacity: 1, color: 'white', dashArray: '3', fillOpacity: 0.7
-    };
-  }
-
-
-  // Leyenda
-  var legendHex = L.control({position: 'bottomright'});
-  legendHex.onAdd = function (map) {
-    var div = L.DomUtil.create('div', 'info legend'),
-        grades = [0, 1, 5000, 10000, 25000, 50000];
-	  div.innerHTML += "<b>Población</b><br>";
-    for (var i = 0; i < grades.length; i++) {
-      div.innerHTML += '<i style="background:' + getColor(grades[i] + 1) + '"></i> ' +
-                       grades[i] + (grades[i+1] ? '&ndash;' + grades[i+1] + '<br>' : '+');
-    }
-    return div;
-  };
-  legendHex.addTo(map);
-
-	
-
-  // ========== ESTILO NSE ==========
-
-	function getColorNSE(tipo) {
-	  switch (tipo) {
-	    case 'A/B': return '#1f77b4';
-	    case 'C+':  return '#0ddec9';
-	    case 'C':   return '#2ca02c';
-	    case 'C-':  return '#95de0d';
-	    case 'D+':  return '#ffd200';
-	    case 'D':   return '#ff7f0e';
-	    case 'E':   return '#d62728';
-	    default:    return '#cccccc';
-	  }
-	}
-	function styleNSE(feature) {
-	 return {
-	 fillColor: getColorNSE (feature.properties["NIVEL PREDOMINANTE"]),
-	 weight: 2,
-	 opacity: 1,
-	 color: 'white',
-	 dashArray: '3',
-	 fillOpacity: 0.7
-		 };
-		}
-
-	const nseAgs = L.geoJson(nse_ags, {
-	  style: styleNSE,
-	  onEachFeature: function (feature, layer) {
-	    layer.bindPopup("Nivel socioeconómico predominante: " + feature.properties["NIVEL PREDOMINANTE"]);
-	  }
-	});
-	
-	const nseCdmx = L.geoJson(nse_cdmx, {
-	  style: styleNSE,
-	  onEachFeature: function (feature, layer) {
-	    layer.bindPopup("Nivel socioeconómico predominante: " + feature.properties["NIVEL PREDOMINANTE"]);
-	  }
-	});
-	
-	
-	// HIVE
-	const hiveLayer01 = L.geoJson(hive_ags, { style, onEachFeature });
-	const hiveLayer13 = L.geoJson(hive_hgo, { style, onEachFeature });
-	const hiveLayer22 = L.geoJson(hive_qro, { style, onEachFeature });
-	const hiveLayer09 = L.geoJson(hive_cdmx, { style, onEachFeature });
-	const hiveLayer15 = L.geoJson(hive_edomex, { style, onEachFeature });
-	const hiveLayer11 = L.geoJson(hive_gto, { style, onEachFeature });
-	const hiveLayer17 = L.geoJson(hive_mor, { style, onEachFeature });
-	const hiveLayer18 = L.geoJson(hive_nay, { style, onEachFeature });
-	const hiveLayer21 = L.geoJson(hive_pue, { style, onEachFeature });
-	const hiveLayer29 = L.geoJson(hive_tlax, { style, onEachFeature });
-	const hiveLayer24 = L.geoJson(hive_slp, { style, onEachFeature });
-	
-	// GRUPOS
-	const hiveGroup = L.layerGroup([hiveLayer01, hiveLayer09, hiveLayer11, hiveLayer15, hiveLayer13, hiveLayer17, hiveLayer18, hiveLayer21, hiveLayer22, hiveLayer24, hiveLayer29]).addTo(map);
-	const nseGroup = L.layerGroup([nseAgs,nseCdmx]);
-
-			var legendNSE = L.control({ position: 'bottomright' });
-		legendNSE.onAdd = function (map) {
-		  var div = L.DomUtil.create('div', 'info legend'),
-		      categories = ['A/B', 'C+', 'C', 'C-', 'D+', 'D', 'E'];
-		  div.innerHTML += "<b>NSE</b><br>";
-		  for (var i = 0; i < categories.length; i++) {
-		    div.innerHTML +=
-		      '<i style="background:' + getColorNSE(categories[i]) + '"></i> ' +
-		      categories[i] + '<br>';
-		  }
-		  return div;
-		};
-		legendNSE.addTo(map);
-		
-			// Mostrar la leyenda correspondiente
-		map.on('overlayadd', function (eventLayer) {
-		  if (eventLayer.name === "HIVE") {
-		    map.addControl(legendHex);
-		  }
-		  if (eventLayer.name === "NSE") {
-		    map.addControl(legendNSE);
-		  }
-		});
-		
-		map.on('overlayremove', function (eventLayer) {
-		  if (eventLayer.name === "HIVE") {
-		    map.removeControl(legendHex);
-		  }
-		  if (eventLayer.name === "NSE") {
-		    map.removeControl(legendNSE);
-		  }
-		});
-
-  // 🎛️ Ahora sí agregamos control de capas
-		var baseMaps = {
-          "Oscuro": dark,
-		  "Claro": osm,
-          "Light": light,
-          "Satélite": esriSat,	
-        };
-               
-        var overlays = {
-		  "HIVE": hiveGroup,
-		  "NSE": nseGroup,
-        };
-        
-        L.control.layers(baseMaps, overlays, { collapsed: true }).addTo(map);
-
-// ============================== FILTRO ======================================
-
-const hiveLayers = {
-  AGS: hiveLayer01,
-  HGO: hiveLayer13,
-  QRO: hiveLayer22,
-  CDMX: hiveLayer09,
-  MEX: hiveLayer15,
-  GTO: hiveLayer11,
-  MOR: hiveLayer17,
-  NAY: hiveLayer18,
-  PUE: hiveLayer21,
-  SLP: hiveLayer24,	
-  TLX: hiveLayer29
-  };
-
-	
-// ============================== RESUMEN DENUE ======================================
-
-document.getElementById('btnBuscar').addEventListener('click', () => {
-  const condi = document.getElementById("condi").value;
-  const lat = document.getElementById("lat").value;
-  const lon = document.getElementById("lon").value;
-  const mts = document.getElementById("mts").value;
-
-  buscarDENUE(condi, lat, lon, mts);
-});
-
-
-// ================= FUNCION buscarEnHexagono ===================
-	async function buscarEnHexagono(bounds, categorias) {
-	  const token = "33602899-98fd-4db7-8ce9-41c0330f1d7e";
-	
-	  // 👉 Tomamos el centro del hexágono
-	  const center = bounds.getCenter();
-	
-	  // 👉 Aproximamos un radio en metros (diagonal menor del bounding box)
-	  const latDiff = bounds.getNorth() - bounds.getSouth();
-	  const lonDiff = bounds.getEast() - bounds.getWest();
-	  const approxKm = Math.max(latDiff, lonDiff) * 111; // 1° ≈ 111 km
-	  const radius = Math.round(approxKm * 1000 / 2); // en metros
-	
-	  let resultados = [];
-	
-	  for (const cat of categorias) {
-	    const url = `https://www.inegi.org.mx/app/api/denue/v1/consulta/buscar/${encodeURIComponent(cat)}/${center.lat},${center.lng}/${radius}/${token}`;
-
-	    try {
-	      const resp = await fetch(url);
-	      if (resp.ok) {
-	        const data = await resp.json();
-	        if (Array.isArray(data)) resultados = resultados.concat(data);
-	      }
-	    } catch (e) {
-	      console.error("Error consultando categoría", cat, e);
-	    }
-	  }
-	
-	  return resultados;
-	}
-
-
-  // Utilidad: getIconoCategoria (usa tu función original)
-  function getIconoCategoria(cat){
-    switch(cat){
-      case "Bancos": return '<i class="bi bi-bank"></i>';
-      case "Supermercados": return '<i class="bi bi-basket3-fill"></i>';
-      case "Escuelas": return '<i class="bi bi-mortarboard-fill"></i>';
-      case "Hoteles": return '<i class="bi bi-building"></i>';
-      default: return '<i class="bi bi-geo-alt-fill"></i>';
-    }
-  }
-
-function mostrarResultadosBusqueda(condi, total) {
-  const cont = document.getElementById("resultadosBusqueda");
-  cont.innerHTML = `
-    <div class="resultado-personalizado">
-      <span class="icono">📊</span>
-      <span class="nombre">${condi}</span>
-      <span class="conteo">(${total} encontrados)</span>
-    </div>
-  `;
-}
-
-
-
-	
-	// ========== PLUGIN PHOTON ==========
-	
-if (L.control.photon) {
-  // Inicializa Photon en el mapa
-  const photonControl = L.control.photon({
-    url: "https://nominatim.openstreetmap.org/search?format=geojson&addressdetails=1&",
-    placeholder: "Buscar dirección..."
-  }).addTo(map);
-
-  // Mueve el nodo a #controls
-  const photonNode = document.getElementsByClassName("leaflet-photon")[0];
-  if (photonNode) {
-    document.getElementById("photon-container").appendChild(photonNode);
-  }
-
-  // Evento cuando seleccionas un resultado
-  photonControl.on('selected', function(e) {
-    try {
-      if (x) { map.removeLayer(x); x = null; }
-      if (marker) { map.removeLayer(marker); marker = null; }
-
-      // Dibujar geometría si existe
-      x = L.geoJSON(e.choice).addTo(map);
-      const ll = x.getLayers()[0].getLatLng();
-      marker = L.marker(ll).addTo(map);
-      map.setView(ll, 17);
-
-      // Actualizar inputs
-      if (document.getElementById("lat")) document.getElementById("lat").value = ll.lat;
-      if (document.getElementById("lon")) document.getElementById("lon").value = ll.lng;
-    } catch (err) {
-      console.error('Error en selección Photon:', err);
-    }
-  });
-} else {
-  console.warn("L.control.photon no está disponible (¿falta cargar leaflet.photon.js?)");
-}
-
-	
-
-
-
-// ============== BOTON PDF ===================================
-	
-  //document.getElementById("btnExportar").addEventListener("click", function () {
-    //const contenedor = document.getElementById("mapa-contenedor");
-
-   // html2canvas(contenedor, {
-     // useCORS: true, // para tiles externos
-      //scale: 2       // mejor calidad
-    //}).then(canvas => {
-      //const imgData = canvas.toDataURL("image/png");
-      //const { jsPDF } = window.jspdf;
-      //const pdf = new jsPDF("landscape", "mm", "a4");
-
-      //const pageWidth = pdf.internal.pageSize.getWidth();
-      //const pageHeight = pdf.internal.pageSize.getHeight();
-
-      //const imgWidth = pageWidth;
-      //const imgHeight = canvas.height * pageWidth / canvas.width;
-
-      //pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-      //pdf.save("mapa_resultados.pdf");
-    //});
-  //});
-
-// ============== UBICACION ===================================
-
-document.getElementById("Ubicacion").addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    alert("⚠️ Tu navegador no soporta geolocalización");
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-
-      // 👇 Quitar marcador previo si existe
-      if (window.miUbicacionMarker) {
-        map.removeLayer(window.miUbicacionMarker);
-      }
-
-      // 👇 Crear marcador en la ubicación del usuario
-      window.miUbicacionMarker = L.marker([lat, lon], {
-        icon: L.icon({
-          iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png", // Ícono personalizado
-          iconSize: [30, 30]
-        })
-      }).addTo(map).bindPopup("📍 Estás aquí").openPopup();
-
-      // 👇 Hacer zoom al punto
-      map.setView([lat, lon], 15);
-
-      // 👇 Si quieres llenar inputs en #controls
-      if (document.getElementById("lat")) document.getElementById("lat").value = lat;
-      if (document.getElementById("lon")) document.getElementById("lon").value = lon;
-    },
-    (err) => {
-      alert("❌ No se pudo obtener la ubicación: " + err.message);
-    }
-  );
-});
-
-
-// ================== GRÁFICA SCATTER DE DELITOS ==================
-const ctxScatter = document.getElementById("scatterChart").getContext("2d");
-
-let scatterChart = new Chart(ctxScatter, {
-  type: 'bubble',
-  data: {
-    datasets: [
-      {
-        label: "Robo a negocio",
-        backgroundColor: "rgba(255, 99, 132, 0.6)",
-        borderColor: "#ff6384",
-        pointRadius: 6,
-        data: []
-      },
-      {
-        label: "Extorsión",
-        backgroundColor: "rgba(54, 162, 235, 0.6)",
-        borderColor: "#36a2eb",
-        pointRadius: 6,
-        data: []
-      },
-      {
-        label: "Narcomenudeo",
-        backgroundColor: "rgba(255, 206, 86, 0.6)",
-        borderColor: "#ffce56",
-        pointRadius: 6,
-        data: []
-      }
-    ]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      x: {
-        type: "category",
-        title: { display: true, text: "Municipio" },
-        ticks: { color: "#fff", font: { family: "Poppins" } }
-      },
-      y: {
-        beginAtZero: true,
-        title: { display: true, text: "Casos registrados" },
-        ticks: { color: "#fff", font: { family: "Poppins" } }
-      }
-    },
-    plugins: {
-      legend: {
-        labels: { color: "#fff", font: { family: "Poppins" } }
-      },
-      tooltip: {
-        callbacks: {
-          label: function (context) {
-            const p = context.raw;
-            return `${context.dataset.label}: ${p.y} casos en ${p.x}`;
-          }
-        }
-      }
-    }
-  }
-});
-
-// ================== FUNCIÓN PARA ACTUALIZAR SCATTER ==================
-function actualizarScatter(geojson) {
-  const datosRobo = [];
-  const datosExt = [];
-  const datosNarco = [];
-
-  geojson.features.forEach(f => {
-    const props = f.properties || {};
-    const municipio = props.nomgeo || "Sin nombre";
-    datosRobo.push({ x: municipio, y: props["robo a neg"] || 0 });
-    datosExt.push({ x: municipio, y: props["extorsión"] || 0 });
-    datosNarco.push({ x: municipio, y: props["narcomenud"] || 0 });
-  });
-
-  scatterChart.data.datasets[0].data = datosRobo;
-  scatterChart.data.datasets[1].data = datosExt;
-  scatterChart.data.datasets[2].data = datosNarco;
-  scatterChart.update();
-}
-
-// ================== FUNCIÓN DE FILTRO POR ESTADO ==================
-document.getElementById("filtroEstado").addEventListener("change", (e) => {
-  const estado = e.target.value;
-  hiveGroup.clearLayers();
-
-  if (estado === "todos") {
-    // Combina todos los GeoJSONs en uno
-    const combinado = { type: "FeatureCollection", features: [] };
-    Object.values(hiveLayers).forEach(layer => {
-      hiveGroup.addLayer(layer);
-      if (layer.toGeoJSON) combinado.features.push(...layer.toGeoJSON().features);
-    });
-    actualizarScatter(combinado);
-
-    // Ajusta vista general
-    const bounds = hiveGroup.getBounds();
-    if (bounds.isValid()) map.fitBounds(bounds);
-  } else {
-    // Carga solo la capa del estado seleccionado
-    const layer = hiveLayers[estado];
-    if (layer) {
-      hiveGroup.addLayer(layer);
-      if (layer.toGeoJSON) actualizarScatter(layer.toGeoJSON());
-
-      // Zoom automático al estado
-      const bounds = layer.getBounds();
-      if (bounds.isValid()) map.fitBounds(bounds);
-    }
-  }
-});
-
-
-// ================== EVENTO FILTRO ==================
-// ================== FILTROS DE ESTADO Y DELITO ==================
-
-// Crear lista de delitos
-const delitos = [
-  { campo: "robo a neg", nombre: "Robo a negocio", color: "#ff6384" },
-  { campo: "extorsión", nombre: "Extorsión", color: "#36a2eb" },
-  { campo: "narcomenud", nombre: "Narcomenudeo", color: "#ffce56" }
-];
-
-
-// ================== ACTUALIZAR GRÁFICA MULTIDELITO ==================
-function actualizarScatterMultidelito(layerGroup) {
-  // Limpiar datasets
-  scatterChart.data.datasets.forEach(ds => (ds.data = []));
-
-  const vistos = new Set(); // para evitar duplicados por municipio
-
-  layerGroup.eachLayer(l => {
-    const props = l.feature?.properties || {};
-    const municipio = props.nomgeo?.trim() || "N/A";
-    const clave = municipio.toLowerCase();
-
-    // Solo agregar si no se ha agregado ese municipio antes
-    if (!vistos.has(clave)) {
-      vistos.add(clave);
-
-      scatterChart.data.datasets[0].data.push({
-        x: municipio,
-        y: props["robo a neg"] || 0
-      });
-      scatterChart.data.datasets[1].data.push({
-        x: municipio,
-        y: props["extorsión"] || 0
-      });
-      scatterChart.data.datasets[2].data.push({
-        x: municipio,
-        y: props["narcomenud"] || 0
-      });
-    }
-  });
-
-  scatterChart.update();
-}
-
-
-// ================== FILTRO DE ENTIDAD ==================
-document.getElementById("filtroEstado").addEventListener("change", () => {
-  const estado = document.getElementById("filtroEstado").value;
-  hiveGroup.clearLayers();
-
-  if (estado === "todos") {
-    Object.values(hiveLayers).forEach(layer => hiveGroup.addLayer(layer));
-    actualizarScatterMultidelito(hiveGroup);
-
-    const bounds = hiveGroup.getBounds();
-    if (bounds.isValid()) map.fitBounds(bounds);
-  } else {
-    let capa = hiveLayers[estado];
-    hiveGroup.addLayer(capa);
-    actualizarScatterMultidelito(capa);
-
-    const bounds = capa.getBounds();
-    if (bounds.isValid()) map.fitBounds(bounds);
-  }
-});
-
-// ================== FILTRO DE DELITO (OCULTAR/MOSTRAR) ==================
-document.getElementById("filtroDelito").addEventListener("change", () => {
-  const delito = document.getElementById("filtroDelito").value;
-
-  scatterChart.data.datasets.forEach(ds => {
-    if (delito === "todos") {
-      ds.hidden = false;
-    } else {
-      ds.hidden = ds.label.toLowerCase().includes(delito) ? false : true;
-    }
-  });
-
-  scatterChart.update();
-});
-
-// ==========================
-//  GAUGE COMPLETO
-// ==========================
-const gaugePlugin = {
-  id: "gaugePlugin",
-  afterDraw(chart) {
-    const { ctx, data } = chart;
-    const valor = data.datasets[0].valorActual || 0;
-
-    const cx = chart.width / 2;
-    const cy = chart.height * 0.9;
-    const radius = chart.height * 0.45;
-
-    const pct = valor / 100;
-    const ang = Math.PI * (1 - pct); // arco 180°
-
-    ctx.save();
-
-    // Aguja
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(
-      cx + radius * Math.cos(ang),
-      cy - radius * Math.sin(ang)
-    );
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 5;
-    ctx.stroke();
-
-    // Pivote
-    ctx.beginPath();
-    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-    ctx.fillStyle = "#fff";
-    ctx.fill();
-
-    // Texto del valor
-    ctx.font = "26px Poppins";
-    ctx.fillStyle = "#fff";
-    ctx.textAlign = "center";
-    ctx.fillText(valor + "%", cx, cy - radius - 10);
-
-    // Etiquetas del arco
-    const labels = [0,20,40,60,80,100];
-    ctx.font = "12px Poppins";
-
-    labels.forEach(v => {
-      const a = Math.PI * (1 - v/100);
-      const lx = cx + (radius + 20) * Math.cos(a);
-      const ly = cy - (radius + 20) * Math.sin(a);
-      ctx.fillText(v, lx, ly);
-    });
-
-    ctx.restore();
-  }
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button,.tab").forEach(x => x.classList.remove("on")); b.classList.add("on"); $("t-" + b.dataset.t).classList.add("on"); };
+
+/* ===================== INEGI (indicador nacional) ===================== */
+(async () => {
+  try {
+    const r = await fetch(`https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/6200240473/es/00/true/BISE/2.0/${TOKEN}?type=json`);
+    const s = (await r.json()).Series?.[0], o = s?.OBSERVATIONS?.[0];
+    $("inegi").innerHTML = `<span>Indicador 6200240473${o ? " · " + esc(o.TIME_PERIOD) : ""}</span><b>${o ? esc(o.OBS_VALUE) : "—"}</b>`;
+  } catch (e) { $("inegi").innerHTML = "<span>Indicador nacional</span><b>no disponible</b>"; }
+})();
+
+/* ===================== UI GENERAL ===================== */
+$("tL").onclick = () => $("left").classList.toggle("off");
+$("tR").onclick = () => $("right").classList.toggle("off");
+if (innerWidth < 900) { $("left").classList.add("off"); $("right").classList.add("off"); }
+$("go").onclick = () => $("wel").style.display = "none";
+$("pdf").onclick = async () => {
+  loading(40);
+  try {
+    const cv = await html2canvas(document.body, { useCORS: true, scale: 1.3, backgroundColor: "#070b10" });
+    const { jsPDF } = window.jspdf, pdf = new jsPDF("landscape", "mm", "a4"), w = pdf.internal.pageSize.getWidth(), h = cv.height * w / cv.width;
+    pdf.addImage(cv.toDataURL("image/jpeg", .92), "JPEG", 0, 0, w, Math.min(h, pdf.internal.pageSize.getHeight())); pdf.save("geoviable-reporte.pdf");
+  } catch (e) { alert("No se pudo generar el PDF: " + e.message); }
+  loading(100);
 };
-
-const gaugeChart = new Chart(document.getElementById("gaugeChart"), {
-  type: "doughnut",
-  plugins: [gaugePlugin],
-  data: {
-    datasets: [{
-      valorActual: 0,
-      data: [20,20,20,20,20], 
-      backgroundColor: [
-        "#0033cc", // azul
-        "#00b050", // verde
-        "#ffeb3b", // amarillo
-        "#ff9800", // naranja
-        "#d32f2f"  // rojo
-      ],
-      borderWidth: 0,
-      circumference: 180,
-      rotation: 270,
-      cutout: "70%"
-    }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false }, tooltip: { enabled: false } },
-    animation: { duration: 1200, easing: "easeOutExpo" }
-  }
-});
-
-function actualizarGauge(score) {
-  gaugeChart.data.datasets[0].valorActual = score;
-  gaugeChart.update();
-}
-
-
-//==https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/5300000101,6200240473/es/00/true/BISE/2.0/33602899-98fd-4db7-8ce9-41c0330f1d7e?type=json===
-
-async function cargarGastoNacional() {
-
-    const token = "33602899-98fd-4db7-8ce9-41c0330f1d7e";
-    const indicador = "6200240473";
-    const url = `https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/${indicador}/es/00/true/BISE/2.0/${token}?type=json`;
-
-    try {
-        const response = await fetch(url);
-        const data = await response.json();
-
-        console.log("📦 Respuesta completa:", data);
-
-        if (!data.Series || !data.Series[0]) {
-            console.error("❌ No se encontró información");
-            return;
-        }
-
-        const serie = data.Series[0];
-        const nombre = serie.Nombre;
-        const valor = serie.Data[0].Dato;
-
-        console.log(`📍 ${nombre}: ${valor}`);
-
-        const cont = document.getElementById("telaraña");
-        if (cont) {
-            cont.innerHTML += `
-                <p><strong>${nombre}:</strong> ${valor}</p>
-            `;
-        }
-
-    } catch (err) {
-        console.error("❌ Error consultando INEGI:", err);
-    }
-}
-
-cargarGastoNacional();
-
-
-
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
